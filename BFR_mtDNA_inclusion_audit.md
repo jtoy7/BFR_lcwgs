@@ -275,7 +275,7 @@ All 45 comparisons retained between two and six mitochondrial SNPs. The per-comp
 
 ### Compare weighted FST with and without mitochondrial SNPs
 
-Weighted FST was recalculated as the sum of the per-locus numerator components divided by the sum of the denominator components (Fumagalli et al., 2013). The same existing per-site estimates were used for both calculations.
+Weighted FST was recalculated as the sum of the per-locus numerator components divided by the sum of the denominator components (Fumagalli et al., 2013). The same existing per-site estimates were used for both calculations (model not rerun).
 
 ```bash
 for file in results/fst/*.alpha_beta.fst.txt
@@ -350,7 +350,7 @@ Difference = FST excluding mtDNA minus original FST. Values are transcribed from
 | SBCA–SIAK | 2 | 0.2354998619 | 0.2354999852 | 1.233e-07 |
 | SDCA–SIAK | 5 | 0.2531959662 | 0.2531961243 | 1.581e-07 |
 
-**Interpretation:** the largest absolute difference was 1.314 × 10⁻⁶ (MIBC–PSWA). All 45 comparisons are unchanged at four decimal places. Removing mtDNA from the aggregation therefore has no meaningful effect on the reported pairwise FST patterns. This comparison does not refit the pairwise 2D SFS priors used to derive the per-site FST components, so the indirect effect of mtDNA on those priors remains untested.
+**Interpretation:** the largest absolute difference was 1.314 × 10⁻⁶ (MIBC–PSWA). All 45 comparisons are unchanged at four decimal places. Removing mtDNA from the aggregation therefore has no meaningful effect on the reported pairwise FST patterns. This comparison does not refit the pairwise 2D SFS priors used to derive the per-site FST components, so the indirect effect of mtDNA on those priors is untested.
 
 ## 5. BayPass input and XtX selection scan
 
@@ -390,7 +390,7 @@ The last command returned two rows (`mtDNA_13481`, `mtDNA_13576`). The full resu
 | 13576 | 6547252 | 0.59130964 | 0.05048043 | 32.64272959 | 7.01076892 | 74.81556613 | 10.98566808 | Yes |
 | 16545 | 6547253 | 0.56822075 | 0.0601292 | 5.93781064 | 3.15496097 | 1.81375286 | 2.31489259 | No |
 
-**Interpretation:** two mitochondrial loci were detected as XtX outliers under the original analysis. Their locus-specific statistics should not be interpreted as nuclear selection signals. Exclude them from standalone nuclear XtX candidate tables and counts. The BayPass core model estimates population covariance (Ω) across loci; six mitochondrial SNPs out of more than 6.7 million are expected to have little influence, but the nuclear-only Ω and calibration have not been refitted (Gautier, 2015).
+**Interpretation:** two mitochondrial loci were detected as XtX outliers under the original analysis. Their locus-specific statistics should not be interpreted as nuclear selection signals. They should be excluded from standalone nuclear XtX candidate tables and counts. The BayPass core model estimates population covariance (Ω) across loci; six mitochondrial SNPs out of more than 6.7 million are expected to have little influence, but the nuclear-only Ω and calibration have not been refitted (Gautier, 2015).
 
 ## 6. FastPCA selection scan and overlap with XtX
 
