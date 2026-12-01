@@ -4,6 +4,8 @@
 
 ## Background and objective
 
+Test
+
 Reads were aligned to a combined nuclear and mitochondrial reference (`BFR_ref_nuc_mt_final_v2.fasta`). The mitochondrial scaffold is named `mtDNA` and is 16,545 bp long. Inspection of the original analysis notebooks revealed no explicit exclusion of this scaffold before SNP calling or SFS estimation. The maximum-depth filters nevertheless removed most mitochondrial positions.
 
 The objective of this audit was to determine how many mitochondrial loci survived each stage, quantify their direct influence on genome-wide diversity and differentiation estimates, and establish whether mitochondrial loci entered the selection scan and GEA candidate sets.
