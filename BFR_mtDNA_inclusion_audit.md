@@ -4,19 +4,18 @@
 
 ## Background and objective
 
-Test
-
 Reads were aligned to a combined nuclear and mitochondrial reference (`BFR_ref_nuc_mt_final_v2.fasta`). The mitochondrial scaffold is named `mtDNA` and is 16,545 bp long. Inspection of the original analysis notebooks revealed no explicit exclusion of this scaffold before SNP calling or SFS estimation. The maximum-depth filters nevertheless removed most mitochondrial positions.
 
 The objective of this audit was to determine how many mitochondrial loci survived each stage, quantify their direct influence on genome-wide diversity and differentiation estimates, and establish whether mitochondrial loci entered the selection scan and GEA candidate sets.
 
-Mitochondrial loci should be treated separately from diploid nuclear loci: their inheritance, effective ploidy and linkage differ. The original ANGSD and PCAngsd workflow used diploid genotype likelihoods, and BayPass allele counts were approximated using `round(knownEM * nInd * 2)`. These assumptions are inappropriate for interpreting the mitochondrial loci themselves as nuclear markers. The influence on nuclear results is a separate empirical question. See Korneliussen et al. (2013, 2014), Meisner & Albrechtsen (2018), and Gautier (2015) for the relevant statistical methods.
+Mitochondrial loci should be treated separately from diploid nuclear loci because their inheritance, effective ploidy and linkage differ. The original ANGSD and PCAngsd workflow used diploid genotype likelihoods, and BayPass allele counts were approximated using `round(knownEM * nInd * 2)`. These assumptions are inappropriate for interpreting the mitochondrial loci themselves as nuclear markers.
 
-Keeping the mitochondrial sequence in the mapping reference is not the issue; exclusion is recommended at the downstream site-filtering stage. No remapping is proposed solely to address this oversight.
+Keeping the mitochondrial sequence in the mapping reference is not the issue. In fact, inclusion of the mtDNA sequence helps with proper sequence alignment. But exclusion is recommended before downstream analyses. Remapping should not be necessary.
+
 
 ## Summary of findings
 
-| Dataset or analysis | Original total | mtDNA retained | Fraction of original (%) | Direct result after exclusion / status |
+| Dataset or analysis | Original total loci | mtDNA loci retained | Fraction of original (%) | Direct result after exclusion / status |
 | --- | --- | --- | --- | --- |
 | Global SNP dataset | 9,020,431 | 10 | 0.00011086 | 9,020,421 nuclear SNPs |
 | LD-pruned SNP dataset | 6,711,262 | 6 | 0.00008940 | 6,711,256 nuclear SNPs |
@@ -34,7 +33,7 @@ The mitochondrial contribution to the SNP-based datasets is approximately one ma
 
 ## 1. SNP calling and LD pruning
 
-Run from the `BFR` project directory on the HPC cluster.
+Run from the `/hb/groups/bernardi_lab/jason/lcwgs/BFR/` directory on hummingbird/elkhorn.
 
 The original ANGSD SNP call used `-minInd 79`, `-setMinDepth 316`, `-setMaxDepth 2294`, `-SNP_pval 1e-6`, and `-minMaf 0.01`, with a combined reference.
 
@@ -45,7 +44,7 @@ zcat results/gl_calling/ALL_maxd_1sd.mafs.gz | \
     awk '$1 == "mtDNA"' | wc -l
 ```
 
-```text
+```
 10
 ```
 
@@ -55,12 +54,12 @@ Only 10 of the 9,020,431 filtered SNPs were mitochondrial.
 
 ```bash
 awk '$1 == "mtDNA"' \
-    results/ngsld/ALL_maxd_1sd_LDpruned_snps.list | wc -l
+    results/ngsld/ALL_maxd_1sd_LDpruned_snps.list | wc -l   # count number of mtDNA snps remaining
 
-grep -x "mtDNA" results/ngsld/ALL_maxd_1sd_LDpruned_snps.chrs
+grep -x "mtDNA" results/ngsld/ALL_maxd_1sd_LDpruned_snps.chrs   # check chromosome list
 ```
 
-```text
+```
 6
 mtDNA
 ```
@@ -78,7 +77,7 @@ paste \
 awk '$1 == "mtDNA" && $NF == 1'
 ```
 
-```text
+```
 mtDNA   13481   G   A   1
 mtDNA   13576   C   T   1
 mtDNA   16545   G   A   1
@@ -91,11 +90,13 @@ paste \
 awk '$1 == "mtDNA" && $NF == 1' | wc -l
 ```
 
-```text
+```
 3
 ```
 
-**Interpretation:** only three mitochondrial SNPs were included in the final PCAngsd analysis. Their direct representation is extremely small, and appreciable effects on the broad PCA, admixture and tree patterns are not expected. This is an inference based on marker representation, not an empirical comparison of refitted models. Effects on subtle PCs or weakly supported branches cannot be ruled out solely from the counts. The `paste` operation assumes identical row order in the SNP list and PCAngsd site mask, as in the original selection-scan workflow.
+Note: the `paste` operation assumes identical row order in the SNP list and PCAngsd site mask, as in the original selection-scan workflow.
+
+**Interpretation:** only three mitochondrial SNPs were included in the final PCAngsd analysis. Their direct representation is extremely small, and appreciable effects on the broad PCA, admixture and tree patterns are not expected. This is an inference based on marker representation, not an empirical comparison of refitted models. Effects on subtle PCs or weakly supported branches cannot be ruled out solely from the counts.
 
 ## 3. Population SFS and diversity statistics
 
@@ -107,7 +108,24 @@ From the directory containing the `*.thetas_scaffold.pestPG` files:
 grep "mtDNA" *.thetas_scaffold.pestPG
 ```
 
-The `mtDNA` scaffold appeared in all ten populations, so it passed the original common-scaffold filter. The following table extracts `tW`, `tP`, `Tajima` and `nSites` from the mitochondrial rows of the output. `tW` and `tP` are scaffold sums, not per-site means. Mitochondrial values were estimated under the original diploid model and are provided for auditing, not for biological interpretation of mitochondrial diversity.
+| #(indexStart,indexStop)(firstPos_withData,lastPos_withData)(WinStart,WinStop) | Chr   | WinCenter | tW       | tP       | tF       | tH       | tL       | Tajima   | fuf      | fud      | fayh     | zeng     | nSites |
+|-------------------------------------------------------------------------------|-------|-----------|----------|----------|----------|----------|----------|----------|----------|----------|----------|----------|--------|
+| SAAK.thetas_scaffold.pestPG:(0,374)(12978,16545)(0,16545)                     | mtDNA | 8272      | 0.262541 | 0.507666 | 0.026068 | 0.690705 | 0.599185 | 1.47947  | 0.914826 | 0.53317  | -0.36033 | 0.56264  | 374    |
+| SIAK.thetas_scaffold.pestPG:(0,341)(12979,16545)(0,16545)                     | mtDNA | 8272      | 0.264294 | 0.52022  | 0.018964 | 0.591744 | 0.555982 | 1.538694 | 0.948777 | 0.551194 | -0.14017 | 0.485511 | 341    |
+| MIBC.thetas_scaffold.pestPG:(0,301)(12970,16545)(0,16545)                     | mtDNA | 8272      | 0.836784 | 0.979195 | 0.313161 | 0.613545 | 0.79637  | 0.413268 | 0.658693 | 0.622759 | 0.303178 | -0.03085 | 301    |
+| PSWA.thetas_scaffold.pestPG:(0,281)(12970,16545)(0,16545)                     | mtDNA | 8272      | 1.084799 | 1.494831 | 0.017764 | 3.571931 | 2.533381 | 0.990288 | 1.246863 | 1.088307 | -1.38794 | 0.907561 | 281    |
+| BBCA.thetas_scaffold.pestPG:(0,309)(12970,16545)(0,16545)                     | mtDNA | 8272      | 1.113787 | 1.282173 | 0.309148 | 5.106339 | 3.194256 | 0.398976 | 0.808001 | 0.807733 | -2.49889 | 1.276969 | 309    |
+| PGCA.thetas_scaffold.pestPG:(0,326)(12987,16545)(0,16545)                     | mtDNA | 8272      | 1.310159 | 1.529611 | 1.460715 | 0.654423 | 1.092017 | 0.461356 | 0.051634 | -0.13686 | 0.497611 | -0.11778 | 326    |
+| CBCA.thetas_scaffold.pestPG:(0,333)(12978,16545)(0,16545)                     | mtDNA | 8272      | 0.963035 | 1.474712 | 0.624199 | 0.899664 | 1.187188 | 1.345725 | 0.772596 | 0.371057 | 0.424626 | 0.153905 | 333    |
+| BSCA.thetas_scaffold.pestPG:(0,338)(12970,16545)(0,16545)                     | mtDNA | 8272      | 1.241164 | 1.817251 | 0.650331 | 1.011612 | 1.414431 | 1.26081  | 0.905213 | 0.555278 | 0.479942 | 0.097667 | 338    |
+| SBCA.thetas_scaffold.pestPG:(0,247)(12970,16545)(0,16545)                     | mtDNA | 8272      | 0.696837 | 0.787256 | 0.594016 | 0.568161 | 0.677708 | 0.297226 | 0.212984 | 0.135892 | 0.210531 | -0.0167  | 247    |
+| SDCA.thetas_scaffold.pestPG:(0,380)(12970,16545)(0,16545)                     | mtDNA | 8272      | 1.976472 | 1.717255 | 0.683936 | 2.329229 | 2.023242 | -0.3967  | 0.590029 | 0.903887 | -0.24192 | 0.017998 | 380    |
+
+<br>
+
+Between 247 and 380 mitochondrial SNPs were initially included in the SFS model.
+
+The `mtDNA` scaffold appeared in all ten populations, so it passed the original common-scaffold filter. The following table extracts `tW`, `tP`, `Tajima` and `nSites` from the mitochondrial rows of the output. `tW` and `tP` are scaffold sums, not per-site means. Mitochondrial values were estimated under the original diploid model.
 
 | Population | mtDNA nSites | mtDNA tW | mtDNA tP | mtDNA Tajima D |
 | --- | --- | --- | --- | --- |
@@ -121,6 +139,7 @@ The `mtDNA` scaffold appeared in all ten populations, so it passed the original 
 | BSCA | 338 | 1.241164 | 1.817251 | 1.260810 |
 | SBCA | 247 | 0.696837 | 0.787256 | 0.297226 |
 | SDCA | 380 | 1.976472 | 1.717255 | -0.396697 |
+
 
 ### Quantify the proportion of sites represented by mtDNA
 
@@ -151,7 +170,8 @@ done
 | SBCA | 572696467 | 247 | 0.00004313 |
 | SDCA | 573174289 | 380 | 0.00006630 |
 
-**Interpretation:** only 247–380 mitochondrial sites per population passed the filters, representing 0.00004313–0.00006630% of sites in the scaffold-level theta files. These totals provide a proxy for the representation of mitochondrial sites in the SFS, assuming the files cover the same input sites. The SFS prior was estimated genome-wide and was not re-estimated after excluding mtDNA. Because ANGSD uses the SFS as an empirical prior for per-site theta estimation (Korneliussen et al., 2013), an indirect effect on nuclear theta estimates is possible but expected to be very small. The mitochondrial proportion is not a mathematical bound on this effect.
+**Interpretation:** only 247–380 mitochondrial sites per population passed the filters, representing 0.00004313–0.00006630% of sites in the scaffold-level theta files. These totals provide a proxy for the representation of mitochondrial sites in the SFS. The SFS prior was estimated genome-wide and was not re-estimated after excluding mtDNA. Because ANGSD uses the SFS as an empirical prior for per-site theta estimation (Korneliussen et al., 2013), an indirect effect on nuclear theta estimates is possible but expected to be very small.
+
 
 ### Recalculate diversity excluding mtDNA
 
@@ -181,7 +201,7 @@ theta_sum <- thetas_all_common %>%
 write_tsv(theta_sum, "theta_summary_table_excluding_mtDNA.tsv")
 ```
 
-The weighted mean of scaffold-level Tajima's D is a descriptive average, not equivalent to a pooled genome-wide Tajima's D calculated from summed theta estimates (Tajima, 1989). The common-scaffold filter does not require identical nucleotide positions across populations. The updated notebook uses `na.rm = TRUE`; if infinite D values are present, explicitly use `is.finite(Tajima)` in both the values and weights.
+The weighted mean of scaffold-level Tajima's D is a descriptive average, not equivalent to a pooled genome-wide Tajima's D calculated from summed theta estimates (Tajima, 1989). The common-scaffold filter does not require identical nucleotide positions across populations..
 
 ### Full-precision theta comparison
 
@@ -217,26 +237,27 @@ Difference = nuclear-only estimate minus original estimate. These values use the
 | SBCA | 0.002582124248500686 | 0.002582123987497148 | -2.610035E-10 |
 | SDCA | 0.002601144917763082 | 0.002601143646170622 | -1.271592E-9 |
 
-No estimates change at the recommended six decimal places (or four significant figures). The largest absolute change in θW is approximately 1.45 × 10⁻⁹, and in θπ is approximately 2.06 × 10⁻⁹ (both PSWA). The largest relative changes are approximately 0.000160% and 0.000181%, respectively.
+No estimates change at the reported six decimal places. The largest absolute change in θW is approximately 1.45 × 10⁻⁹, and in θπ is approximately 2.06 × 10⁻⁹ (both PSWA). The largest relative changes are approximately 0.000160% and 0.000181%, respectively.
+
 
 ### Updated diversity summary for the manuscript
 
-Theta values below are multiplied by 1,000. D values are as printed in the updated HTML notebook (rounded there; full-precision values should be taken from the exported TSV before final manuscript formatting).
+Theta values below are multiplied by 1,000. D values are as printed in the updated HTML notebook.
 
-| Population | Mean θW (×10⁻³) | Mean θπ (×10⁻³) | Site-weighted mean Tajima’s D (notebook precision) | Nuclear sites analyzed (common scaffolds) |
-| --- | --- | --- | --- | --- |
-| SAAK | 1.008 | 1.350 | 1.32 | 565527516 |
-| SIAK | 0.925 | 1.253 | 1.38 | 571432558 |
-| MIBC | 1.411 | 1.756 | 0.941 | 572231768 |
-| PSWA | 0.908 | 1.136 | 0.958 | 571420477 |
-| BBCA | 2.429 | 2.341 | -0.160 | 572705128 |
-| PGCA | 3.223 | 2.592 | -0.772 | 573599903 |
-| CBCA | 3.270 | 2.596 | -0.811 | 573568084 |
-| BSCA | 3.248 | 2.579 | -0.811 | 573607912 |
-| SBCA | 3.279 | 2.582 | -0.843 | 572679251 |
-| SDCA | 3.361 | 2.601 | -0.890 | 573155279 |
+| population | avg_W   | avg_pi  | weighted_mean_D |  total_sites             |
+|------------|---------|---------|-----------------|--------------------------|
+| SAAK       | 0.00101 | 0.00135 | 1.323           |             565,527,516  |
+| SIAK       | 0.00093 | 0.00125 | 1.379           |             571,432,558  |
+| MIBC       | 0.00141 | 0.00176 | 0.941           |             572,231,768  |
+| PSWA       | 0.00091 | 0.00114 | 0.958           |             571,420,477  |
+| BBCA       | 0.00243 | 0.00234 | -0.160          |             572,705,128  |
+| PGCA       | 0.00322 | 0.00259 | -0.772          |             573,599,903  |
+| CBCA       | 0.00327 | 0.00260 | -0.811          |             573,568,084  |
+| BSCA       | 0.00325 | 0.00258 | -0.811          |             573,607,912  |
+| SBCA       | 0.00328 | 0.00258 | -0.843          |             572,679,251  |
+| SDCA       | 0.00336 | 0.00260 | -0.890          |             573,155,279  |
 
-**Interpretation:** the direct influence on genome-wide diversity is demonstrably negligible. The weighted mean Tajima's D was recalculated excluding mtDNA; its original-versus-corrected difference was not measured here. The site totals in this table differ from the preceding all-scaffold totals because the diversity summary is restricted to the intersection of scaffold names across all populations as well as excluding `mtDNA`.
+**Interpretation:** the direct influence on genome-wide diversity is demonstrably negligible. The site totals in this table differ from the preceding all-scaffold totals because the diversity summary is restricted to the intersection of scaffold names across all populations as well as excluding `mtDNA`.
 
 ## 4. Pairwise FST
 
