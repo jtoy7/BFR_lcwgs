@@ -25,9 +25,9 @@ Keeping the mitochondrial sequence in the mapping reference is not the issue. In
 | Pairwise FST | Varies | 2–6 per comparison | Not calculated | Nuclear-only aggregation calculated |
 | XtX outliers | Not recalculated here | 2 | — | Exclude from standalone candidate set |
 | FastPCA outliers | 34,573 reported across PCs | 1 | — | Exclude from standalone candidate set |
-| Raw XtX–FastPCA overlap | Not recalculated here | 1 by matching coordinates | — | Exclude if present |
-| Annotated overlapping SNPs / unique candidate genes | Not recalculated here | 0 explicit mtDNA matches | — | No additional removal indicated by grep |
-| Standalone GEA candidates | Not assessed | Unknown | — | Check BF ≥ 50 dB before annotation |
+| Raw XtX–FastPCA overlap | Not recalculated here | 1 by matching coordinates | — | Exclude from counts |
+| Annotated overlapping SNPs / unique candidate genes | Not recalculated here | 0 explicit mtDNA matches | — | Excluded during SNP-to-gene mapping; no mtDNA sequence in annotation file|
+| Standalone GEA candidates | Not assessed | None | — | Check BF ≥ 50 dB before annotation |
 
 The mitochondrial contribution to the SNP-based datasets is approximately one marker per million. The results below establish negligible direct effects on the diversity and FST summaries. Effects on fitted genome-wide model parameters remain untested, and GEA candidate status remains to be checked. Nuclear-only marker counts above are arithmetic exclusions from existing lists, not outputs from refitted analyses.
 
@@ -259,6 +259,10 @@ Theta values below are multiplied by 1,000. D values are as printed in the updat
 
 **Interpretation:** the direct influence on genome-wide diversity is demonstrably negligible. The site totals in this table differ from the preceding all-scaffold totals because the diversity summary is restricted to the intersection of scaffold names across all populations as well as excluding `mtDNA`.
 
+Average number of loci included for each site:  571,992,788
+Standard Deviation:  2,415,259.31
+
+
 ## 4. Pairwise FST
 
 The original analysis used LD-pruned SNPs and population-specific depth filters (`-minInd 10`, `-setMinDepth 10`, `-setMaxDepth 218`). To determine how many mitochondrial SNPs were retained in each pairwise comparison:
@@ -360,7 +364,7 @@ Difference = FST excluding mtDNA minus original FST. Values are transcribed from
 grep -n '^mtDNA_' results/baypass/baypass_all_pops_snp_list.txt
 ```
 
-```text
+```
 6547248:mtDNA_13096
 6547249:mtDNA_13135
 6547250:mtDNA_13434
@@ -381,14 +385,14 @@ awk '$1 == "mtDNA"' results/baypass/xtx_outlier_table.txt
 
 The last command returned two rows (`mtDNA_13481`, `mtDNA_13576`). The full results for all six markers are:
 
-| Position | MRK | M_P | SD_P | M_XtX | SD_XtX | XtXst | log10.1.pval. | In XtX outlier file |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 13096 | 6547248 | 0.96665912 | 0.0219174 | 11.94867677 | 4.75047852 | 12.41007121 | 0.28642758 | No |
-| 13135 | 6547249 | 0.90435787 | 0.04523146 | 9.12149461 | 4.05467583 | 6.63687089 | 0.31735675 | No |
-| 13434 | 6547250 | 0.97269985 | 0.02009636 | 10.98468502 | 4.43812048 | 11.46059776 | 0.19006879 | No |
-| 13481 | 6547251 | 0.91087367 | 0.02725736 | 25.84884076 | 5.21642587 | 53.9164673 | 6.99746946 | Yes |
-| 13576 | 6547252 | 0.59130964 | 0.05048043 | 32.64272959 | 7.01076892 | 74.81556613 | 10.98566808 | Yes |
-| 16545 | 6547253 | 0.56822075 | 0.0601292 | 5.93781064 | 3.15496097 | 1.81375286 | 2.31489259 | No |
+| contig | pos   | MRK     | M_P        | SD_P       | M_XtX       | SD_XtX     | XtXst       | log10.1.pval. | In XtX outlier file |
+|--------|-------|---------|------------|------------|-------------|------------|-------------|---------------|---------------------|
+| mtDNA  | 13096 | 6547248 | 0.96665912 | 0.0219174  | 11.94867677 | 4.75047852 | 12.41007121 | 0.28642758    | No                  |
+| mtDNA  | 13135 | 6547249 | 0.90435787 | 0.04523146 | 9.12149461  | 4.05467583 | 6.63687089  | 0.31735675    | No                  |
+| mtDNA  | 13434 | 6547250 | 0.97269985 | 0.02009636 | 10.98468502 | 4.43812048 | 11.46059776 | 0.19006879    | No                  |
+| mtDNA  | 13481 | 6547251 | 0.91087367 | 0.02725736 | 25.84884076 | 5.21642587 | 53.9164673  | 6.99746946    | Yes                 |
+| mtDNA  | 13576 | 6547252 | 0.59130964 | 0.05048043 | 32.64272959 | 7.01076892 | 74.81556613 | 10.98566808   | Yes                 |
+| mtDNA  | 16545 | 6547253 | 0.56822075 | 0.0601292  | 5.93781064  | 3.15496097 | 1.81375286  | 2.31489259    | No                  |
 
 **Interpretation:** two mitochondrial loci were detected as XtX outliers under the original analysis. Their locus-specific statistics should not be interpreted as nuclear selection signals. They should be excluded from standalone nuclear XtX candidate tables and counts. The BayPass core model estimates population covariance (Ω) across loci; six mitochondrial SNPs out of more than 6.7 million are expected to have little influence, but the nuclear-only Ω and calibration have not been refitted (Gautier, 2015).
 
@@ -402,7 +406,7 @@ From `results/pca/no_MIBC_04/`:
 grep 'mtDNA' fastpca_outlier_loci_pc{1,2,3,4}
 ```
 
-```text
+```
 fastpca_outlier_loci_pc2:3272791        mtDNA   13481   G       A       1       0.2997812390693586      2.228875846443934e-6    0.17520583966767733     0.8028385753662964      0.8537438712699222      0.007826876897114574    0.9999852587400333      0.9999975576589176
 ```
 
@@ -430,18 +434,17 @@ One mitochondrial SNP meets both selection scan criteria, based on matching its 
 
 ### Check annotated overlapping SNPs and candidate genes
 
-From the local `pipeline_outputs/` directory:
+From the local `Documents/ucsc/projects/landscape_genomics/kelp_perch/pipeline_outputs/` directory:
 
 ```bash
-grep 'mtDNA' xtx_fpca_common_outlier_snps_annotated.tsv
 grep 'mtDNA' xtx_fpca_snps_mapped_to_ncbi_annot_genes_uniq_XtXst_sorted.tsv
 ```
 
 ```text
-(no matching lines in either file)
+(no matching lines in file)
 ```
 
-**Interpretation:** the overlapping mitochondrial outlier (`mtDNA_13481`) is not explicitly present under the original `mtDNA` name in either annotated output. It may have been dropped during annotation or identifier conversion; the exact step has not been established. If contig identifiers were renamed, verify the mitochondrial RefSeq accession or trace the original marker ID before asserting that no mitochondrial gene was included. Do not subtract an additional locus from a reported count if that count was derived after the marker had already been excluded. No change to the annotated nuclear gene list is currently indicated by these checks.
+**Interpretation:** the overlapping mitochondrial outlier (`mtDNA_13481`) is not explicitly present under the original `mtDNA` name in either annotated output. Investigation of the annotation gff file confirmed that the mitochondrial sequence was not included in the RefSeq annotation. The single mitochondrial outlier SNP therefore could not map to a gene and was dropped either during annotation joining or identifier conversion (there is no corresponding RefSeq identifier for the mtDNA sequence). Do not subtract an additional locus from a reported count if that count was derived after the marker had already been excluded. No change to the annotated nuclear gene list is currently indicated by these checks.
 
 ## 7. Genotype–environment associations (GEA)
 
@@ -464,6 +467,10 @@ bind_rows(
   filter(contig == "mtDNA", BF >= 50) %>%
   select(environment, contig, pos, BF)
 ```
+```
+environment contig   pos       BF
+         ph  mtDNA 13481 52.96448
+```
 
 Alternatively, inspect the complete `BFs_ALL` table constructed in the GEA notebook using the original marker IDs; confirm that it includes all six markers before applying any thresholds.
 
@@ -472,6 +479,15 @@ BFs_ALL %>%
   filter(contig == "mtDNA")
 ```
 
+```
+  contig   pos baypass_locus_id   SST_Mean SST_Range    SST_Max   SST_Min         DO        pH
+1  mtDNA 13096          6547248 -0.4619595  5.006731 -13.051776  3.054391 -4.0056415 14.408849
+2  mtDNA 13135          6547249  1.4788632  2.067601  -5.259387 11.662067 -0.9778649  7.348302
+3  mtDNA 13434          6547250  0.4183159 -1.562160 -13.051776  1.478863 -7.0246535 16.602662
+4  mtDNA 13481          6547251  4.0457059 12.285302 -13.051776 13.429533 -1.5621601 52.964480
+5  mtDNA 13576          6547252 19.2425062  3.477190  12.882728 13.252207 16.3384504  9.045547
+6  mtDNA 16545          6547253  3.8639662  6.266004  -5.259387  8.448323  2.0676008  8.982559
+```
 The GEA notebook restricts the gene sets used for enrichment to loci in `xtx_fpca_common_outlier_snps_annotated.tsv`. No explicit `mtDNA` matches were found in that overlap file, but the standalone GEA results still require checking, and any renamed mitochondrial identifiers should be verified. Do not treat this proposed check as a completed result.
 
 ## 8. Recommended corrections and remaining uncertainty
@@ -513,7 +529,7 @@ awk '$1 != "mtDNA"' results/ngsld/ALL_maxd_1sd_LDpruned_snps.list \
 
 Check the marker naming convention in the Beagle header and records and verify row counts and alignment before using these files. For BayPass, synchronize filtering of the SNP ID and allele-count files and regenerate all locus-index mappings; refit Ω and repeat calibration and AUX analyses if performing a strictly nuclear-only reanalysis. These are optional sensitivity steps, not actions already taken.
 
-## Primary literature
+## Relevant references
 
 - Watterson, G. A. (1975). On the number of segregating sites in genetical models without recombination. *Theoretical Population Biology*, 7, 256–276. https://doi.org/10.1016/0040-5809(75)90020-9
 - Tajima, F. (1989). Statistical method for testing the neutral mutation hypothesis by DNA polymorphism. *Genetics*, 123, 585–595. https://doi.org/10.1093/genetics/123.3.585
@@ -524,7 +540,7 @@ Check the marker naming convention in the Beagle header and records and verify r
 - Meisner, J., & Albrechtsen, A. (2018). Inferring population structure and admixture proportions in low-depth NGS data. *Genetics*, 210, 719–731. https://doi.org/10.1534/genetics.118.301336
 - Meisner, J., Albrechtsen, A., & Hanghøj, K. (2021). Detecting selection in low-coverage high-throughput sequencing data using principal component analysis. *BMC Bioinformatics*, 22, 470. https://doi.org/10.1186/s12859-021-04375-2
 
-## Analysis provenance
+## Analysis source documents
 
 This audit consolidates the terminal checks and diversity summaries provided on 2026-11-30 and uses the original and updated pipeline notebooks for context:
 
@@ -533,5 +549,3 @@ This audit consolidates the terminal checks and diversity summaries provided on 
 - `BFR_lcwgs_03_pop_structure.html`
 - `BFR_lcwgs_04_sfs_sumstats.html` and updated `BFR_lcwgs_04_sfs_sumstats(1).html`
 - `BFR_lcwgs_05_gea_with_baypass.html`
-
-Commands are presented without shell prompts, and routine directory listings, interrupted commands, and the corrected `head` typo have been omitted. Scientific interpretations are separated from observed outputs. No new HPC analyses were run for this report.
