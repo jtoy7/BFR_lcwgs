@@ -450,7 +450,26 @@ grep 'mtDNA' xtx_fpca_snps_mapped_to_ncbi_annot_genes_uniq_XtXst_sorted.tsv
 
 The same six mitochondrial loci were retained in the BayPass input used for the environmental AUX models, and the original core-model Ω was used in those models. The six environmental variables tested were dissolved oxygen (`dissox`), pH (`ph`), maximum SST (`sstmax`), mean SST (`sstmean`), minimum SST (`sstmin`), and SST range (`sstrange`).
 
-**Pending check:** determine whether any mitochondrial markers passed the current candidate threshold (BF ≥ 50 dB) before gene annotation and before restricting to the XtX–FastPCA intersection. No GEA results for mitochondrial markers were included in the supplied terminal outputs.
+Inspect the complete `BFs_ALL` table constructed in the GEA R script (`annotation_of_baypass_GEA_SNPs_using_NCBI_genome_annotation.R`) using the original marker IDs; confirm that it includes all six markers before applying any thresholds.
+
+```r
+BFs_ALL %>%
+  filter(contig == "mtDNA")
+```
+
+```
+  contig   pos baypass_locus_id   SST_Mean SST_Range    SST_Max   SST_Min         DO        pH
+1  mtDNA 13096          6547248 -0.4619595  5.006731 -13.051776  3.054391 -4.0056415 14.408849
+2  mtDNA 13135          6547249  1.4788632  2.067601  -5.259387 11.662067 -0.9778649  7.348302
+3  mtDNA 13434          6547250  0.4183159 -1.562160 -13.051776  1.478863 -7.0246535 16.602662
+4  mtDNA 13481          6547251  4.0457059 12.285302 -13.051776 13.429533 -1.5621601 52.964480
+5  mtDNA 13576          6547252 19.2425062  3.477190  12.882728 13.252207 16.3384504  9.045547
+6  mtDNA 16545          6547253  3.8639662  6.266004  -5.259387  8.448323  2.0676008  8.982559
+```
+
+<br>
+
+**Check:** determine whether any mitochondrial markers passed the current candidate threshold (BF ≥ 50 dB) before gene annotation and before restricting to the XtX–FastPCA intersection. No GEA results for mitochondrial markers were included in the supplied terminal outputs.
 
 If the existing `canloci_*` objects contain the standalone candidate lists and use `contig`, `pos`, and `BF` columns:
 
@@ -471,24 +490,20 @@ bind_rows(
 environment contig   pos       BF
          ph  mtDNA 13481 52.96448
 ```
+1 mitochondrial locus is retained after applying BF >= 50 filter.
 
-Alternatively, inspect the complete `BFs_ALL` table constructed in the GEA notebook using the original marker IDs; confirm that it includes all six markers before applying any thresholds.
-
+Confirm this one mtDNA locus is dropped during annotation
 ```r
-BFs_ALL %>%
+cangenes_ph_common %>% 
   filter(contig == "mtDNA")
 ```
+```
+# A tibble: 0 × 30
+```
 
-```
-  contig   pos baypass_locus_id   SST_Mean SST_Range    SST_Max   SST_Min         DO        pH
-1  mtDNA 13096          6547248 -0.4619595  5.006731 -13.051776  3.054391 -4.0056415 14.408849
-2  mtDNA 13135          6547249  1.4788632  2.067601  -5.259387 11.662067 -0.9778649  7.348302
-3  mtDNA 13434          6547250  0.4183159 -1.562160 -13.051776  1.478863 -7.0246535 16.602662
-4  mtDNA 13481          6547251  4.0457059 12.285302 -13.051776 13.429533 -1.5621601 52.964480
-5  mtDNA 13576          6547252 19.2425062  3.477190  12.882728 13.252207 16.3384504  9.045547
-6  mtDNA 16545          6547253  3.8639662  6.266004  -5.259387  8.448323  2.0676008  8.982559
-```
-The GEA notebook restricts the gene sets used for enrichment to loci in `xtx_fpca_common_outlier_snps_annotated.tsv`. No explicit `mtDNA` matches were found in that overlap file, but the standalone GEA results still require checking, and any renamed mitochondrial identifiers should be verified. Do not treat this proposed check as a completed result.
+No mtDNA SNPs were retained after annotation of GEA candidate SNPs.
+
+<br>
 
 ## 8. Recommended corrections and remaining uncertainty
 
@@ -498,25 +513,27 @@ The GEA notebook restricts the gene sets used for enrichment to loci in `xtx_fpc
 | Genotype likelihoods and LD pruning | Retain existing nuclear loci; exclude `mtDNA` from future nuclear-only inputs. |
 | PCA, admixture, tree | Three mtDNA SNPs retained; negligible influence expected but not tested. Nuclear-only sensitivity refit if feasible. |
 | Population SFS | 247–380 mtDNA sites per population; indirect prior effect not tested. |
-| θW and θπ | Nuclear-only aggregation completed; no meaningful numerical change. |
-| Tajima's D | Nuclear-only site-weighted scaffold mean calculated; direct difference from original not measured. |
-| Pairwise FST | Nuclear-only aggregation completed for 45 pairs; no change at four decimal places. |
+| θW and θπ | Nuclear-only re-aggregation completed; no meaningful numerical change. |
+| Tajima's D | Nuclear-only site-weighted scaffold mean calculated; direct difference from original not measured (not originally calculated). |
+| Pairwise FST | Nuclear-only re-aggregation completed for 45 pairs; no change at four decimal places. |
 | FastPCA outliers | Exclude one mitochondrial outlier on PC2; update counts as appropriate. |
 | XtX outliers | Exclude two mitochondrial outliers; update counts as appropriate. |
-| XtX–FastPCA overlap | One raw overlap by coordinate; verify where it was removed in annotation. |
-| Candidate genes | No explicit `mtDNA` matches in annotated overlap or final gene list; verify renamed identifiers. |
-| BayPass GEA | Six input loci; check standalone BF results, exclude mitochondrial candidates. |
-| Model refits | Not performed; nuclear-only SFS, 2D SFS, PCAngsd and BayPass refits are the rigorous way to quantify indirect effects. |
+| XtX–FastPCA overlap | One raw overlap by coordinate; removed during annotation. |
+| Candidate genes | No explicit `mtDNA` matches in annotated overlap or final gene list. |
+| BayPass GEA | Six input loci; one survived BF filtering, excluded during annotation. |
+| Model refits | Not performed; nuclear-only SFS, 2D SFS, PCAngsd and BayPass refits are the rigorous way to quantify indirect effects, but do not seem warranted given the very small number of mtDNA SNPs included in input files. |
 
 ### Overall interpretation
 
-The inadvertent retention of a small number of mitochondrial markers appears to be a minor, correctable methodological issue rather than evidence of a substantive bias in the nuclear results. This is supported directly by the diversity and pairwise FST sensitivity calculations, and indirectly by the extremely small mitochondrial representation in PCAngsd and BayPass. Two mitochondrial XtX outliers and one FastPCA outlier were identified, including one shared outlier; their exclusion is necessary from nuclear candidate lists. The absence of explicit `mtDNA` matches from annotated overlap and gene outputs is reassuring, subject to checking any identifier conversion.
+The inadvertent retention of a small number of mitochondrial markers appears to be a minor, correctable methodological issue rather than evidence of a substantive bias in the nuclear results. This is supported directly by the diversity and pairwise FST sensitivity calculations, and indirectly by the extremely small mitochondrial representation in PCAngsd and BayPass. Two mitochondrial XtX outliers and one FastPCA outlier were identified, including one shared outlier; this SNP was dropped during annotation.
 
-The above conclusions do not establish that fitted nuclear model parameters or individual nuclear candidate statistics are identical after refitting. If no refits are undertaken, describe the procedure transparently: mitochondrial loci were retained in the original model-fitting inputs in very small numbers and were excluded from the final nuclear summaries and candidate sets where verified. Do not state that mitochondrial DNA was excluded prior to all analyses unless the models are actually rerun with nuclear-only inputs.
+The above conclusions do not establish that fitted nuclear model parameters or individual nuclear candidate statistics are identical after refitting. Mitochondrial loci were retained in the original model-fitting inputs in very small numbers and were excluded from the final nuclear summaries and candidate sets where verified.
 
-### Optional nuclear-only input preparation (not executed)
+<br>
 
-For PCAngsd, a nuclear-only Beagle input can be generated from the existing file without remapping reads. Preserve marker order and use the original corresponding nuclear-only SNP list when linking new `.sites` masks and selection results.
+## Optional nuclear-only input preparation (not executed)
+
+For PCAngsd, a nuclear-only Beagle input could be generated from the existing file without remapping reads. Preserve marker order and use the original corresponding nuclear-only SNP list when linking new `.sites` masks and selection results.
 
 ```bash
 zcat results/ngsld/ALL_maxd_1sd_LDpruned_no_MIBC_04.beagle.gz | \
@@ -527,7 +544,9 @@ awk '$1 != "mtDNA"' results/ngsld/ALL_maxd_1sd_LDpruned_snps.list \
     > results/ngsld/ALL_maxd_1sd_LDpruned_snps_nuclear.list
 ```
 
-Check the marker naming convention in the Beagle header and records and verify row counts and alignment before using these files. For BayPass, synchronize filtering of the SNP ID and allele-count files and regenerate all locus-index mappings; refit Ω and repeat calibration and AUX analyses if performing a strictly nuclear-only reanalysis. These are optional sensitivity steps, not actions already taken.
+Check the marker naming convention in the Beagle header and records and verify row counts and alignment before using these files. For BayPass, synchronize filtering of the SNP ID and allele-count files and regenerate all locus-index mappings; refit Ω and repeat calibration and AUX analyses if performing a strictly nuclear-only reanalysis.
+
+<br>
 
 ## Relevant references
 
@@ -547,5 +566,5 @@ This audit consolidates the terminal checks and diversity summaries provided on 
 - `BFR_lcwgs_01_data_processing.html`
 - `BFR_lcwgs_02_gl_and_snp_calling_and_ld_pruning.html`
 - `BFR_lcwgs_03_pop_structure.html`
-- `BFR_lcwgs_04_sfs_sumstats.html` and updated `BFR_lcwgs_04_sfs_sumstats(1).html`
+- `BFR_lcwgs_04_sfs_sumstats.html`
 - `BFR_lcwgs_05_gea_with_baypass.html`
