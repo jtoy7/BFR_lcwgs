@@ -29,7 +29,7 @@ Keeping the mitochondrial sequence in the mapping reference is not the issue. In
 | Annotated overlapping SNPs / unique candidate genes | Not recalculated here | 0 explicit mtDNA matches | — | Excluded during SNP-to-gene mapping; no mtDNA sequence in annotation file|
 | Standalone GEA candidates | Not assessed | None | — | 1 survived BF ≥ 50 dB filtering; dropped during annotation |
 
-The mitochondrial contribution to the SNP-based datasets is approximately one marker per million. The results below establish negligible direct effects on the diversity and FST summaries. Effects on fitted genome-wide model parameters remain untested, and GEA candidate status remains to be checked. Nuclear-only marker counts above are arithmetic exclusions from existing lists, not outputs from refitted analyses.
+The mitochondrial contribution to the SNP-based datasets is approximately one marker per million. The results below establish negligible direct effects on the diversity and FST summaries. Effects on fitted genome-wide model parameters remain untested. Nuclear-only marker counts above are arithmetic exclusions from existing lists, not outputs from refitted analyses.
 
 ## 1. SNP calling and LD pruning
 
