@@ -1,17 +1,34 @@
 #!/usr/bin/bash
 # convert_ncbi_to_ko.sh
 # This script converts a list of NCBI gene accessions to KEGG KO identifiers.
+# Input file must be two column tsv of gene_symbol and ncbi_accession.
+# Note that as written, it adds "bfre:" to the beginning of each accession, so this script is specific to B. frenatus.
+# Last edited 2026-12-02 by Jason A. Toy.
 
-# Input file: one NCBI accession per line (without the "ncbi-geneid:" prefix)
-INPUT="top_207_genes_ncbi_accessions.txt"
-# Output file: tab-separated values: NCBI_accession <tab> KO_ID
-OUTPUT="ncbi_to_ko.tsv"
+
+# Check that exactly two arguments were provided
+if [ "$#" -ne 2 ]; then
+	echo "Usage: $0 input.txt output.txt"
+	exit 1
+fi
+
+# Assign input and output filenames from command-line arguments
+INPUT="$1"
+OUTPUT="$2"
+
+# Check that the input file exists
+if [ ! -f "$INPUT" ]; then
+	echo "Error: Input file '$INPUT' does not exist."
+	exit 1
+fi
+
+
 
 # Write a header to the output file.
-echo -e "NCBI_accession\tKO_ID" > "$OUTPUT"
+echo -e "symbol\tNCBI_accession\tKO_ID" > "$OUTPUT"
 
 # Loop over each accession in the input file.
-while IFS= read -r accession; do
+while IFS=$'\t' read -r symbol accession; do
     # Remove any extra whitespace.
     accession=$(echo "$accession" | tr -d '[:space:]')
     
@@ -35,7 +52,7 @@ while IFS= read -r accession; do
     fi
     
     # Write the result (NCBI accession and KO identifier) to the output file.
-    echo -e "${accession}\t${ko_id}" >> "$OUTPUT"
+    echo -e "${symbol}\t${accession}\t${ko_id}" >> "$OUTPUT"
     
     # Optional: print progress to the terminal.
     echo "Processed accession $accession -> $ko_id"
